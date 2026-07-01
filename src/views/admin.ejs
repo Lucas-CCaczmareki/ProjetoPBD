@@ -1,0 +1,108 @@
+<%- include('_nav', { title: 'Admin', user }) %>
+<main>
+  <h1>Admin</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <!-- Locais -->
+  <section>
+    <h2>Novo Local</h2>
+    <form method="POST" action="/admin/local/criar">
+      <input name="rua" placeholder="Rua" required style="flex:1" />
+      <input name="numero" placeholder="Nº" required style="width:70px" />
+      <input name="cidade" placeholder="Cidade" required style="width:140px" />
+      <button>Criar local</button>
+    </form>
+    <% if (locais.length) { %>
+    <div style="margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.4rem">
+      <% locais.forEach(l => { %>
+      <div style="display:flex;align-items:center;gap:.4rem;background:#f5f5f5;border-radius:4px;padding:.25rem .6rem;font-size:.85rem">
+        <span><%= l.rua %>, <%= l.numero %> — <%= l.cidade %></span>
+        <% if (!locaisUsadosIds.has(l.id)) { %>
+        <form method="POST" action="/admin/local/<%= l.id %>/deletar" style="margin:0">
+          <button class="danger" style="padding:.1rem .4rem;font-size:.8rem">✕</button>
+        </form>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </section>
+
+  <!-- Novo Evento -->
+  <section>
+    <h2>Novo Evento</h2>
+    <% if (!locais.length) { %>
+      <p style="color:#aaa">Crie pelo menos um local antes de criar um evento.</p>
+    <% } else { %>
+    <form method="POST" action="/admin/evento/criar" style="flex-direction:column;align-items:flex-start;gap:.6rem">
+      <input name="nome" placeholder="Nome do evento" required style="width:100%;max-width:400px" />
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <label style="display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;color:#555">
+          Início
+          <input name="data_inicio" type="date" required />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;color:#555">
+          Fim
+          <input name="data_fim" type="date" required />
+        </label>
+      </div>
+      <div>
+        <p style="margin:0 0 .35rem;font-size:.85rem;color:#555">Locais do evento (selecione um ou mais):</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+          <% locais.forEach(l => { %>
+          <label style="display:flex;align-items:center;gap:.3rem;font-size:.9rem;cursor:pointer;
+                         background:#f5f5f5;border-radius:4px;padding:.25rem .6rem">
+            <input type="checkbox" name="local_ids" value="<%= l.id %>" />
+            <%= l.rua %>, <%= l.numero %> — <%= l.cidade %>
+          </label>
+          <% }) %>
+        </div>
+      </div>
+      <button>Criar evento</button>
+    </form>
+    <% } %>
+  </section>
+
+  <!-- Lista de Eventos -->
+  <section>
+    <h2>Eventos</h2>
+    <% if (!eventos.length) { %><p>Nenhum evento.</p><% } %>
+    <% eventos.forEach(ev => { %>
+    <div style="border:1px solid #e5e5e5;border-radius:6px;padding:1rem;margin-bottom:1rem">
+      <div class="row" style="border:none;padding:0;margin-bottom:.5rem">
+        <div>
+          <strong><%= ev.nome %></strong>
+          <small style="display:block">
+            <%= fmt(ev.data_inicio) %> – <%= fmt(ev.data_fim) %>
+            <% if (ev.locais_str) { %> · <%= ev.locais_str %><% } %>
+          </small>
+        </div>
+        <% if (!eventosComAtivIds.has(ev.id)) { %>
+        <form method="POST" action="/admin/evento/<%= ev.id %>/deletar" style="margin-left:auto">
+          <button class="danger">Excluir evento</button>
+        </form>
+        <% } %>
+      </div>
+      <% const evAt = atividades.filter(a => a.id_evento === ev.id); %>
+      <% if (evAt.length) { %>
+      <div style="padding-left:.75rem;border-left:3px solid #eee">
+        <% evAt.forEach(at => { %>
+        <div class="row">
+          <span>📋 <%= at.nome %></span>
+          <small>Sala <%= at.sala %> · <%= at.hora_inicio.slice(0,5) %>–<%= at.hora_fim.slice(0,5) %> · por <%= at.responsavel_nome %></small>
+          <% if (at.concluida) { %><span class="tag encerrada">Concluída</span><% } %>
+          <form method="POST" action="/admin/atividade/<%= at.id %>/deletar" style="margin-left:auto">
+            <button class="danger">Excluir</button>
+          </form>
+        </div>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <small style="padding-left:.75rem;color:#aaa">Nenhuma atividade.</small>
+      <% } %>
+    </div>
+    <% }) %>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

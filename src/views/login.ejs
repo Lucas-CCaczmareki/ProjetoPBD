@@ -1,0 +1,17 @@
+<%- include('_nav', { title: 'Login', user: null }) %>
+<main style="max-width:420px">
+  <h1>Entrar</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <section>
+    <form method="POST" action="/login/check">
+      <input name="cpf" placeholder="000.000.000-00" data-cpf required style="flex:1" />
+      <input name="senha" type="password" placeholder="Senha" required style="flex:1" />
+      <button>Entrar</button>
+    </form>
+    <p style="margin-top:.75rem;text-align:center">
+      Não tem conta? <a href="/register">Criar conta</a>
+    </p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

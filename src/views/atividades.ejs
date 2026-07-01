@@ -1,0 +1,60 @@
+<%- include('_nav', { title: 'Atividades', user }) %>
+<main>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <h1 style="margin:0">Atividades</h1>
+    <a href="/atividades/criar"><button>+ Nova Atividade</button></a>
+  </div>
+
+  <%
+    const apresentacoes = todas.filter(a => apresentandoIds.has(a.id));
+    const inscricoes    = todas.filter(a => !apresentandoIds.has(a.id) && assistindoIds.has(a.id));
+  %>
+
+  <% if (apresentacoes.length) { %>
+  <section>
+    <h2>Minhas Apresentações</h2>
+    <% apresentacoes.forEach(a => { %>
+    <div class="row">
+      <span title="Ministrante">🎤</span>
+      <a href="/atividades/<%= a.id %>"><strong><%= a.nome %></strong></a>
+      <span><%= a.evento_nome %> — <%= fmt(a.evento_inicio) %></span>
+      <span>Sala <%= a.sala %> · <%= fmt(a.data_inicio) %> <%= a.hora_inicio.slice(0,5) %>–<%= a.hora_fim.slice(0,5) %></span>
+      <% if (a.concluida) { %><span class="tag encerrada">Concluída</span><% } %>
+    </div>
+    <% }) %>
+  </section>
+  <% } %>
+
+  <% if (inscricoes.length) { %>
+  <section>
+    <h2>Minhas Inscrições</h2>
+    <% inscricoes.forEach(a => { %>
+    <div class="row">
+      <span title="Espectador">👁</span>
+      <a href="/atividades/<%= a.id %>"><strong><%= a.nome %></strong></a>
+      <span><%= a.evento_nome %> — <%= fmt(a.evento_inicio) %></span>
+      <span>Sala <%= a.sala %> · <%= fmt(a.data_inicio) %> <%= a.hora_inicio.slice(0,5) %>–<%= a.hora_fim.slice(0,5) %></span>
+      <% if (a.concluida) { %><span class="tag encerrada">Concluída</span><% } %>
+    </div>
+    <% }) %>
+  </section>
+  <% } %>
+
+  <section>
+    <h2>Explorar Atividades</h2>
+    <% if (!todas.length) { %><p>Nenhuma atividade cadastrada.</p><% } %>
+    <% todas.forEach(a => { %>
+    <div class="row">
+      <span>
+        <% if (apresentandoIds.has(a.id)) { %>🎤<% } else if (assistindoIds.has(a.id)) { %>👁<% } else { %>📋<% } %>
+      </span>
+      <a href="/atividades/<%= a.id %>"><strong><%= a.nome %></strong></a>
+      <span><%= a.evento_nome %> — <%= fmt(a.evento_inicio) %></span>
+      <span>Sala <%= a.sala %> · <%= fmt(a.data_inicio) %> <%= a.hora_inicio.slice(0,5) %>–<%= a.hora_fim.slice(0,5) %></span>
+      <% if (a.concluida) { %><span class="tag encerrada">Concluída</span><% } %>
+    </div>
+    <% }) %>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

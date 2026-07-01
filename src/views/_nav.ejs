@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<% if (typeof user !== 'undefined' && user) { %>
+<nav>
+  <a href="/atividades">Atividades</a>
+  <a href="/certificados">Certificados</a>
+  <% if (user.is_admin) { %><a href="/admin">Admin</a><% } %>
+  <span class="user"><%= user.nome %></span>
+  <a href="/logout" class="logout">Sair</a>
+</nav>
+<% } %>

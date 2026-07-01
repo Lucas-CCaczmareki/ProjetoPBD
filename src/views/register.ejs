@@ -1,0 +1,19 @@
+<%- include('_nav', { title: 'Criar conta', user: null }) %>
+<main style="max-width:420px">
+  <h1>Criar conta</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <section>
+    <form method="POST" action="/register" style="flex-direction:column;align-items:flex-start;gap:.6rem">
+      <input name="cpf" placeholder="000.000.000-00" data-cpf required style="width:100%" />
+      <input name="nome" placeholder="Nome completo" minlength="3" required style="width:100%" />
+      <input name="email" type="email" placeholder="E-mail" required style="width:100%" />
+      <input name="senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required style="width:100%" />
+      <button>Criar conta</button>
+    </form>
+    <p style="margin-top:.75rem;text-align:center">
+      Já tem conta? <a href="/login">Entrar</a>
+    </p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,127 @@
+<%- include('_nav', { title: atividade.nome, user }) %>
+<main>
+  <a href="/atividades">← Voltar</a>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <!-- Info -->
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+      <div>
+        <h1 style="margin:0"><%= atividade.nome %></h1>
+        <p style="margin:.25rem 0 0;color:#555">
+          <%= atividade.evento_nome %> · Sala <%= atividade.sala %>
+          · <%= fmt(atividade.data_inicio) %> <%= atividade.hora_inicio.slice(0,5) %>
+          – <%= fmt(atividade.data_fim) %> <%= atividade.hora_fim.slice(0,5) %>
+        </p>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+        <% if (atividade.concluida) { %>
+          <span class="tag encerrada">Concluída</span>
+        <% } else if (role === 'responsavel') { %>
+          <form method="POST" action="/atividades/<%= atividade.id %>/deletar"
+            onsubmit="return confirm('Excluir atividade?')">
+            <button class="danger">Excluir</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (role === 'responsavel' && !atividade.concluida) { %>
+    <form method="POST" action="/atividades/<%= atividade.id %>/editar"
+      style="margin-top:1rem;flex-wrap:wrap;gap:.5rem">
+      <input name="nome" value="<%= atividade.nome %>" required style="flex:1;min-width:160px" />
+      <input name="sala" value="<%= atividade.sala %>" required style="width:90px" />
+      <input name="data_inicio" type="date"
+        value="<%= atividade.data_inicio?.toISOString?.().slice(0,10) ?? atividade.data_inicio %>" required />
+      <input name="hora_inicio" type="time" value="<%= atividade.hora_inicio.slice(0,5) %>" required />
+      <input name="data_fim" type="date"
+        value="<%= atividade.data_fim?.toISOString?.().slice(0,10) ?? atividade.data_fim %>" required />
+      <input name="hora_fim" type="time" value="<%= atividade.hora_fim.slice(0,5) %>" required />
+      <button>Salvar</button>
+    </form>
+    <% } %>
+  </section>
+
+  <!-- Ministrantes -->
+  <section>
+    <h2>Ministrantes</h2>
+    <% ministrantes.forEach(m => { %>
+    <div class="row">
+      <span>🎤 <%= m.nome %><% if (m.cpf === user.cpf) { %> <small>(<%= m.cpf %>)</small><% } %></span>
+      <% if (m.cpf === atividade.cpf_responsavel) { %><span class="tag admin">Responsável</span><% } %>
+      <% if (role === 'responsavel' && m.cpf !== user.cpf && !atividade.concluida) { %>
+      <div style="display:flex;gap:.4rem;margin-left:auto">
+        <form method="POST" action="/atividades/<%= atividade.id %>/transferir">
+          <input type="hidden" name="cpf" value="<%= m.cpf %>" />
+          <button class="secondary">Tornar responsável</button>
+        </form>
+        <form method="POST" action="/atividades/<%= atividade.id %>/remove-ministrante">
+          <input type="hidden" name="cpf" value="<%= m.cpf %>" />
+          <button class="danger">Remover</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+    <% }) %>
+
+    <% if (role === 'responsavel' && !atividade.concluida) { %>
+    <form method="POST" action="/atividades/<%= atividade.id %>/add-ministrante" style="margin-top:.75rem">
+      <input name="cpf" placeholder="000.000.000-00" data-cpf required />
+      <button>Adicionar ministrante</button>
+    </form>
+    <% } %>
+
+    <% if (role === 'ministrante' && !atividade.concluida) { %>
+    <form method="POST" action="/atividades/<%= atividade.id %>/sair" style="margin-top:.75rem">
+      <button class="danger">Sair como ministrante</button>
+    </form>
+    <% } %>
+  </section>
+
+  <!-- Espectadores -->
+  <section>
+    <h2>Espectadores (<%= espectadores.length %>)</h2>
+
+    <% if (role === 'espectador' && !atividade.concluida) { %>
+      <% if (jaRegistrado) { %>
+        <p style="color:#555;margin:.25rem 0">Você está inscrito como espectador nesta atividade.</p>
+      <% } else { %>
+      <form method="POST" action="/atividades/<%= atividade.id %>/participar" style="margin-bottom:.75rem">
+        <button>Participar como espectador</button>
+      </form>
+      <% } %>
+    <% } %>
+
+    <% if (role === 'responsavel' && !atividade.concluida) { %>
+    <form method="POST" action="/atividades/<%= atividade.id %>/concluir"
+      style="flex-direction:column;align-items:flex-start"
+      onsubmit="return confirm('Finalizar atividade e gerar certificados?')">
+      <% if (!espectadores.length) { %>
+        <p style="color:#aaa;margin:.25rem 0">Nenhum espectador inscrito ainda.</p>
+      <% } else { %>
+        <p style="margin:.25rem 0;font-size:.9rem;color:#555">Marque quem realmente compareceu:</p>
+        <% espectadores.forEach(e => { %>
+        <label class="row" style="cursor:pointer;gap:.6rem">
+          <input type="checkbox" name="cpfs_presentes" value="<%= e.cpf_pessoa %>" />
+          <span><%= e.nome %><% if (e.cpf_pessoa === user.cpf) { %> <small>(<%= e.cpf_pessoa %>)</small><% } %></span>
+        </label>
+        <% }) %>
+      <% } %>
+      <button style="margin-top:.75rem">Finalizar atividade</button>
+    </form>
+
+    <% } else if (atividade.concluida && espectadores.length) { %>
+      <% espectadores.forEach(e => { %>
+      <div class="row">
+        <span><%= e.presenca_confirmada ? '✅' : '❌' %> <%= e.nome %><% if (e.cpf_pessoa === user.cpf) { %> <small>(<%= e.cpf_pessoa %>)</small><% } %></span>
+      </div>
+      <% }) %>
+    <% } else if (!atividade.concluida && espectadores.length && role !== 'responsavel') { %>
+      <% espectadores.forEach(e => { %>
+      <div class="row"><span>👁 <%= e.nome %></span></div>
+      <% }) %>
+    <% } %>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

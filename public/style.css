@@ -1,0 +1,27 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: sans-serif; background: #f8f8f8; color: #222; }
+nav { display: flex; gap: 1.25rem; align-items: center; padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid #e5e5e5; position: sticky; top: 0; }
+nav a { text-decoration: none; color: #333; font-size: .95rem; }
+nav a:hover { text-decoration: underline; }
+nav .user { margin-left: auto; font-weight: 600; font-size: .9rem; }
+nav .logout { color: #c0392b; }
+main { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+h1 { margin: 0 0 1.5rem; }
+h2 { margin: 0 0 .75rem; font-size: .95rem; color: #555; text-transform: uppercase; letter-spacing: .05em; }
+section { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
+form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+input, select, textarea { padding: .4rem .7rem; border: 1px solid #ccc; border-radius: 5px; font-size: .95rem; font-family: inherit; }
+textarea { width: 100%; resize: vertical; }
+button { padding: .4rem 1rem; background: #333; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: .9rem; }
+button:hover { background: #000; }
+button.secondary { background: #888; }
+button.danger { background: #c0392b; }
+button.danger:hover { background: #96281b; }
+.row { display: flex; gap: .75rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #f0f0f0; flex-wrap: wrap; }
+.row:last-child { border-bottom: none; }
+.tag { font-size: .75rem; background: #eee; padding: .15rem .5rem; border-radius: 3px; }
+.tag.encerrada { background: #fde; color: #c00; }
+.tag.admin { background: #e8f4fd; color: #06c; }
+.error { color: #c0392b; font-size: .9rem; margin: .25rem 0; }
+a { color: #333; }
+small { color: #666; }

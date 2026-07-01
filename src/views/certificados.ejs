@@ -1,0 +1,29 @@
+<%- include('_nav', { title: 'Certificados', user }) %>
+<main>
+  <h1>Meus Certificados</h1>
+
+  <section>
+    <% if (!certificados.length) { %><p>Nenhum certificado ainda.</p><% } %>
+    <% certificados.forEach(c => { %>
+    <div class="row" style="flex-direction:column;align-items:flex-start;gap:.25rem">
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <span><%= c.tipo === 'apresentador' ? '🎤' : '👁' %></span>
+        <span class="tag"><%= c.tipo %></span>
+      </div>
+      <p style="margin:0;line-height:1.6">
+        <strong><%= c.pessoa_nome %></strong> participou do evento
+        <strong><%= c.evento_nome %></strong> na atividade
+        <strong><%= c.atividade_nome %></strong>
+        com carga horária de <strong><% if (c.horas > 0) { %><%= c.horas %>h<% } %><% if (c.minutos > 0) { %> <%= c.minutos %>min<% } %><% if (!c.horas && !c.minutos) { %>0min<% } %></strong>
+        no dia <strong><%= c.atividade_dia %></strong>
+        do mês <strong><%= c.atividade_mes %></strong>,
+        <strong><%= c.atividade_ano %></strong>.
+        Certificado emitido em
+        <strong><%= String(c.dia_emissao).padStart(2,'0') %>/<%= String(c.mes_emissao).padStart(2,'0') %>/<%= c.ano_emissao %></strong>.
+      </p>
+    </div>
+    <% }) %>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

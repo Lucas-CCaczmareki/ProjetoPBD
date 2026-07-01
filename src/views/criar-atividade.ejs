@@ -1,0 +1,42 @@
+<%- include('_nav', { title: 'Nova Atividade', user }) %>
+<main style="max-width:540px">
+  <a href="/atividades">← Voltar</a>
+  <h1>Nova Atividade</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <section>
+    <form method="POST" action="/atividades/criar" style="flex-direction:column;align-items:flex-start;gap:.75rem">
+      <select name="evento_local" required style="width:100%">
+        <option value="">Selecione evento e local</option>
+        <% pares.forEach(p => { %>
+        <option value="<%= p.id_evento %>:<%= p.id_local %>"
+                data-inicio="<%= p.evento_inicio?.toISOString?.().slice(0,10) ?? p.evento_inicio %>"
+                data-fim="<%= p.evento_fim?.toISOString?.().slice(0,10) ?? p.evento_fim %>">
+          <%= p.evento_nome %> (<%= p.evento_inicio?.toISOString?.().slice(0,10) ?? p.evento_inicio %> – <%= p.evento_fim?.toISOString?.().slice(0,10) ?? p.evento_fim %>) @ <%= p.rua %>, <%= p.numero %> · <%= p.cidade %>
+        </option>
+        <% }) %>
+      </select>
+      <input name="nome" placeholder="Nome da atividade" required style="width:100%" />
+      <input name="sala" placeholder="Sala" required style="width:100%" />
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:#555">
+          Início
+          <div style="display:flex;gap:.4rem">
+            <input name="data_inicio" type="date" required />
+            <input name="hora_inicio" type="time" required />
+          </div>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:#555">
+          Fim
+          <div style="display:flex;gap:.4rem">
+            <input name="data_fim" type="date" required />
+            <input name="hora_fim" type="time" required />
+          </div>
+        </label>
+      </div>
+      <button>Criar</button>
+    </form>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>

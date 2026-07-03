@@ -11,12 +11,19 @@ router.get('/login', (req, res) =>
 router.post('/login/check', async (req, res) => {
   const cpf = limparCPF(req.body.cpf);
   const senha = req.body.senha?.trim();
+
   if (!validarCPF(cpf)) return res.redirect('/login?error=CPF+inválido');
+
   if (!senha) return res.redirect('/login?error=Senha+obrigatória');
+
   const { rows } = await db.query('SELECT * FROM pessoa WHERE cpf=$1', [cpf]);
+
   if (!rows[0]) return res.redirect('/login?error=CPF+não+cadastrado.+Crie+sua+conta');
+
   const ok = await verificarSenha(senha, rows[0].senha);
+
   if (!ok) return res.redirect('/login?error=Senha+incorreta');
+  
   res.cookie('cpf', cpf, { httpOnly: true, sameSite: 'lax' });
   res.redirect('/atividades');
 });

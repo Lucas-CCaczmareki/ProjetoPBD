@@ -18,6 +18,7 @@ export const verificarSenha = async (senha, armazenada) => {
 
 export const limparCPF = (cpf = '') => cpf.replace(/\D/g, '');
 
+// aqui acho q ta com problema na hora de cadastrar
 export const validarCPF = (cpf) => {
   cpf = limparCPF(cpf);
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;

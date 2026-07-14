@@ -1,4 +1,7 @@
 import pg from 'pg';
-const { Pool } = pg; // pool de conexões (~10 simultaneas) para suportar requisições concorrentes e melhroar througput
-export const db = new Pool({ user: 'admin', password: 'admin', host: 'localhost', port: 5432, database: 'projeto_db' });
+const { Pool } = pg;
+
+const connectionString = process.env.DATABASE_URL || `postgresql://${process.env.PGUSER || 'admin'}:${process.env.PGPASSWORD || 'admin'}@${process.env.PGHOST || 'localhost'}:${process.env.PGPORT || '5433'}/${process.env.PGDATABASE || 'projeto_db'}`;
+
+export const db = new Pool({ connectionString });
 // https://node-postgres.com/

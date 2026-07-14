@@ -2,7 +2,8 @@ import pg from 'pg';
 import { scryptSync, randomBytes } from 'crypto';
 const { Pool } = pg;
 
-const db = new Pool({ user: 'admin', password: 'admin', host: 'localhost', port: 5432, database: 'projeto_db' });
+const connectionString = process.env.DATABASE_URL || `postgresql://${process.env.PGUSER || 'admin'}:${process.env.PGPASSWORD || 'admin'}@${process.env.PGHOST || 'localhost'}:${process.env.PGPORT || '5433'}/${process.env.PGDATABASE || 'projeto_db'}`;
+const db = new Pool({ connectionString });
 
 const hashSenha = (senha) => {
   const salt = randomBytes(16).toString('hex');
